@@ -46,7 +46,16 @@
       <div class="eyebrow">Our games</div>
       <h2>Eight games, four out now.</h2>
     </div>
-      <article class="feature" id="mochi-lane">
+    <div class="filters" role="group" aria-label="Filter games by type">
+      <button type="button" class="chip on" data-filter="all" aria-pressed="true">All games <span>8</span></button>
+      <button type="button" class="chip" data-filter="match" aria-pressed="false">Match 3 &amp; tiles <span>2</span></button>
+      <button type="button" class="chip" data-filter="logic" aria-pressed="false">Logic puzzles <span>2</span></button>
+      <button type="button" class="chip" data-filter="slide" aria-pressed="false">Sliding puzzles <span>2</span></button>
+      <button type="button" class="chip" data-filter="action" aria-pressed="false">Action &amp; adventure <span>2</span></button>
+      <button type="button" class="chip" data-filter="live" aria-pressed="false">Out now <span>4</span></button>
+    </div>
+    <div id="game-list">
+      <article class="feature alt" id="mochi-lane" data-type="match" data-status="live">
         <div class="art a1"><span class="soon">Out now on Google Play</span><img class="cover" src="/img/games/mochi-lane-cover.jpg" alt="Mochi Lane artwork" loading="lazy"></div>
         <div>
           <div class="genre">Match-3 puzzle</div>
@@ -60,7 +69,7 @@
           </div>
         </div>
       </article>
-      <article class="feature" id="mochidoku">
+      <article class="feature" id="mochidoku" data-type="logic" data-status="live">
         <div class="art a4"><span class="soon">Out now on Google Play</span><img class="cover" src="/img/games/mochidoku-cover.jpg" alt="Mochidoku artwork" loading="lazy"></div>
         <div>
           <div class="genre">Logic puzzle</div>
@@ -74,7 +83,7 @@
           </div>
         </div>
       </article>
-      <article class="feature" id="mochi-lane-tiles">
+      <article class="feature alt" id="mochi-lane-tiles" data-type="match" data-status="live">
         <div class="art a5"><span class="soon">Out now on Google Play</span><img class="cover" src="/img/games/mochi-lane-tiles-cover.jpg" alt="Mochi Lane Tiles artwork" loading="lazy"></div>
         <div>
           <div class="genre">Tile-matching puzzle</div>
@@ -88,7 +97,7 @@
           </div>
         </div>
       </article>
-      <article class="feature" id="puni-pals">
+      <article class="feature" id="puni-pals" data-type="slide" data-status="soon">
         <div class="art a2"><span class="soon">Coming soon</span><img class="cover" src="/img/games/puni-pals-cover.jpg" alt="Puni Pals artwork" loading="lazy"></div>
         <div>
           <div class="genre">Sliding-block puzzle</div>
@@ -101,7 +110,7 @@
           </div>
         </div>
       </article>
-      <article class="feature" id="cat-commute">
+      <article class="feature alt" id="cat-commute" data-type="slide" data-status="soon">
         <div class="art a3"><span class="soon">Coming soon</span><img class="cover" src="/img/games/cat-commute-cover.jpg" alt="Cat Commute artwork" loading="lazy"></div>
         <div>
           <div class="genre">Colour-matching puzzle</div>
@@ -114,7 +123,7 @@
           </div>
         </div>
       </article>
-      <article class="feature" id="mochi-ghost">
+      <article class="feature" id="mochi-ghost" data-type="action" data-status="soon">
         <div class="art a6"><span class="soon">Coming soon</span><img class="cover" src="/img/games/mochi-ghost-cover.jpg" alt="Mochi Ghost artwork" loading="lazy"></div>
         <div>
           <div class="genre">Auto-runner adventure</div>
@@ -127,7 +136,7 @@
           </div>
         </div>
       </article>
-      <article class="feature" id="logic-gear-sort">
+      <article class="feature alt" id="logic-gear-sort" data-type="logic" data-status="live">
         <div class="art a6"><span class="soon">Out now on Google Play</span><img class="cover" src="/img/games/logic-gear-sort-cover.jpg" alt="Logic Gear Sort artwork" loading="lazy"></div>
         <div>
           <div class="genre">Logic color puzzle</div>
@@ -141,7 +150,7 @@
           </div>
         </div>
       </article>
-      <article class="feature" id="cursed-shrine">
+      <article class="feature" id="cursed-shrine" data-type="action" data-status="soon">
         <div class="art a6"><span class="soon">Coming soon</span><img class="cover" src="/img/games/cursed-shrine-cover.jpg" alt="Cursed Shrine artwork" loading="lazy"></div>
         <div>
           <div class="genre">Troll platformer</div>
@@ -154,8 +163,39 @@
           </div>
         </div>
       </article>
+    </div>
   </div>
 </section>
+
+<script>
+(function () {
+  var chips = document.querySelectorAll('.filters .chip');
+  var games = document.querySelectorAll('#game-list .feature');
+  function apply(f) {
+    var n = 0;
+    games.forEach(function (g) {
+      var show = f === 'all' || (f === 'live' ? g.dataset.status === 'live' : g.dataset.type === f);
+      g.hidden = !show;
+      g.classList.toggle('alt', show && n % 2 === 0);
+      if (show) n++;
+    });
+    chips.forEach(function (c) {
+      var on = c.dataset.filter === f;
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', on);
+    });
+  }
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      apply(c.dataset.filter);
+      var url = c.dataset.filter === 'all' ? location.pathname : location.pathname + '?type=' + c.dataset.filter;
+      history.replaceState(null, '', url);
+    });
+  });
+  var start = new URLSearchParams(location.search).get('type');
+  if (start && document.querySelector('.chip[data-filter="' + start + '"]')) apply(start);
+})();
+</script>
 
 <footer style="margin-top:0">
   <div class="wrap">
