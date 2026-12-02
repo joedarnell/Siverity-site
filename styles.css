@@ -363,3 +363,18 @@
 .b4-sources a{text-decoration:underline;text-underline-offset:2px}
 @media(max-width:1000px){.b4-hero,.b4-split,.b4-feature{grid-template-columns:1fr;gap:32px}.b4-feature.alt .b4-text{order:0}.b4-stats{grid-template-columns:1fr 1fr}.b4-markets{grid-template-columns:1fr}.b4-section{padding:72px 0}}
 @media(max-width:560px){.b4-stats{grid-template-columns:1fr}}
+
+/* Sports intelligence page */
+.sp-dark{background:#03060c}
+.sp-leagues{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:40px}
+.sp-league{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 24px;transition:transform .2s,border-color .2s}
+.sp-league:hover{transform:translateY(-3px);border-color:rgba(63,208,255,.45)}
+.sp-league .b4-frame{margin-bottom:18px;box-shadow:none}
+.sp-league h3{font-size:21px;margin:6px 0 6px}
+.sp-league p{color:var(--muted);font-size:15.5px;line-height:1.6}
+.sp-phone{justify-self:center;max-width:340px;border-radius:30px;padding:10px;background:#0b1220;border:1px solid rgba(255,255,255,.14);box-shadow:0 0 0 1px rgba(63,208,255,.18),0 28px 60px -24px rgba(30,155,255,.6)}
+.sp-phone img{display:block;width:100%;border-radius:22px}
+.note-sm{font-size:13.5px!important;color:#7d889c!important}
+@media(max-width:1000px){.sp-leagues{grid-template-columns:1fr}}
+.card-link{display:inline-block;margin-top:18px;font-weight:600;font-size:14.5px;color:var(--accent-2)}
+.card-link:hover{color:#fff}
