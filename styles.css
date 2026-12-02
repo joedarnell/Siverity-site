@@ -397,3 +397,15 @@
 .sm-leagues .proto-chip{margin-left:auto;color:var(--gold);border-color:rgba(245,196,67,.4)}
 @media(min-width:901px){.sim-home .bidb4-panel{order:-1}.sim-home .bidb4-grid{grid-template-columns:.85fr 1.15fr}}
 @media(min-width:1001px){.sp-wide{grid-template-columns:.65fr 1.35fr}}
+
+.sp-offers{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px}
+.sp-offers article{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.sp-offers h3{font-size:24px;margin:8px 0 10px}
+.sp-offers p{color:var(--muted);font-size:16px;margin-bottom:18px}
+.sp-offers .b4-list{margin-bottom:0}
+.sp-offer-wl{border-color:rgba(63,208,255,.4)!important;box-shadow:0 0 0 1px rgba(63,208,255,.15),0 22px 50px -26px rgba(30,155,255,.6)}
+.sp-vars{margin-top:28px}
+.lbl-sm{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8e98ad;margin-bottom:12px}
+.sp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sp-chips span{font-size:13.5px;color:#d7dfea;border:1px solid rgba(63,208,255,.3);background:rgba(30,155,255,.07);border-radius:99px;padding:7px 14px}
+@media(max-width:900px){.sp-offers{grid-template-columns:1fr}}
