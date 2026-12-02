@@ -409,3 +409,24 @@
 .sp-chips{display:flex;flex-wrap:wrap;gap:8px}
 .sp-chips span{font-size:13.5px;color:#d7dfea;border:1px solid rgba(63,208,255,.3);background:rgba(30,155,255,.07);border-radius:99px;padding:7px 14px}
 @media(max-width:900px){.sp-offers{grid-template-columns:1fr}}
+
+/* Mobile menu (hamburger) */
+.menu-btn{display:none}
+@media (max-width:960px){
+  .nav ul li:not(:last-child){display:block}
+  .menu-btn{display:flex;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;padding:0 11px;margin-right:-8px;background:transparent;border:1px solid rgba(255,255,255,.12);border-radius:10px;cursor:pointer}
+  .menu-btn span{display:block;height:2px;border-radius:2px;background:#e9eef6;transition:transform .2s,opacity .2s}
+  .menu-open .menu-btn span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .menu-open .menu-btn span:nth-child(2){opacity:0}
+  .menu-open .menu-btn span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .menu-btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+  .nav ul{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px 20px 24px;background:#03060c;border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 24px 40px -20px rgba(0,0,0,.8);max-height:calc(100vh - 68px);overflow-y:auto}
+  .menu-open .nav ul{display:flex}
+  .nav ul li{border-bottom:1px solid rgba(255,255,255,.06)}
+  .nav ul li:last-child{border-bottom:0;padding-top:16px}
+  .nav ul a{display:block;padding:15px 4px;font-size:17px;color:#e9eef6}
+  .nav ul a.active:not(.btn){box-shadow:none;color:var(--accent-2)}
+  .nav ul .btn{display:block;text-align:center;padding:14px 16px;font-size:16px}
+  html.menu-lock{overflow:hidden}
+}
+@media (max-width:960px){.menu-open{background:#03060c}}
