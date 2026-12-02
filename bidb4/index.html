@@ -11,293 +11,196 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BIDB4 — Permit leads for local trades · Siverity Software</title>
-<meta name="description" content="BIDB4 by Siverity Software turns public building permits into weekly leads for local trades, so contractors can bid before the job is gone.">
+<title>BIDB4: Permit leads for local trades · Siverity Software</title>
+<meta name="description" content="BIDB4 by Siverity Software turns public building permits into weekly, trade-specific leads for small contractors and suppliers, so they can bid before the job is gone.">
 <link rel="icon" href="/img/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
-<style>
-/* VOICE work: a lead tool a pool builder or supply-house rep opens every Monday
-   IDEA the site map board in a builder's trailer: every lot a pin colored by how far its job has got
-   PICTURE dot maps drawn from real permit locations, filtered live by trade and stage
-   COLOUR white ground, charcoal ink, greens for permit stages, survey-flag orange for new this week
-   TYPE Archivo 800 display + Archivo text
-   LAYOUT laptop: region tabs and filters on top, maps left, figures right, leads table below; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121513);--ink:light-dark(#171a19,#eef1ee);--mut:light-dark(#5b625e,#a3aba6);--line:light-dark(#e3e6e3,#2a302d);--panel:light-dark(#f4f6f3,#1a1e1c);--band:light-dark(#1d2421,#0b0d0c);--hot:#ff5a1f;--s1:light-dark(#d9e6c9,#33402c);--s2:light-dark(#bcd6a3,#3f5634);--s3:light-dark(#98c27a,#4f6d3d);--s4:light-dark(#74ac58,#62874a);--s5:light-dark(#4f9440,#77a35a);--s6:light-dark(#2f7a2f,#93c06d);--s7:light-dark(#145a26,#b9dc8e);--off:light-dark(#dadfdb,#2b312e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
-.top{background:var(--band);color:#f3f5f2;padding-bottom:0}
-.toprow{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
-.top h1{font-weight:800;font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0}
-.top p{margin:6px 0 0;color:#c4ccc6;max-width:62ch}
-.by{display:inline-block;font-size:13px;color:#c4ccc6;margin-bottom:10px}.by a{color:#f3f5f2;text-decoration:underline;text-underline-offset:3px}
-.top h1 .tag{display:block;font-size:clamp(17px,1.8vw,21px);font-weight:500;letter-spacing:0;color:#c4ccc6;margin-top:6px}
-.proto{font-size:13px;color:#c4ccc6;border:1px solid #47504b;border-radius:999px;padding:4px 12px;white-space:nowrap}
-.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:18px}
-.tab{font:600 16px Archivo,sans-serif;color:#c4ccc6;background:transparent;border:0;border-radius:10px 10px 0 0;padding:12px 18px;min-height:44px;cursor:pointer}
-.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
-.tab:focus-visible{outline:3px solid var(--hot)}
-.filters{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;border-bottom:1px solid var(--line);padding-block:16px}
-.grp{display:flex;flex-direction:column;gap:6px}
-.grp>span{font-size:13px;color:var(--mut)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:500 15px Archivo,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-select,input{font:16px Archivo,sans-serif;height:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}
-input{width:min(260px,100%)}
-.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;padding-top:20px}
-.maps{display:grid;gap:12px}
-.map{background:var(--panel);border-radius:10px;padding:12px 12px 8px}
-.map h3{margin:0;font-size:17px;font-weight:600}
-.map small{color:var(--mut);font-size:13px}
-.fig{position:relative;height:clamp(240px,26vw,360px);cursor:crosshair}
-.maps.one .fig{height:clamp(300px,36vw,460px)}
-.fig canvas{position:absolute;inset:0;width:100%;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-top:10px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.k{border-top:2px solid var(--ink);padding-top:6px}
-.k b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1;white-space:nowrap}
-.k span{font-size:13px;color:var(--mut)}
-.k.hot{border-color:var(--hot)}.k.hot b{color:var(--hot)}
-h2{font-size:20px;line-height:1.2;margin:22px 0 10px;font-weight:800;letter-spacing:-.01em}
-.rows button{all:unset;display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.6em;gap:8px;align-items:center;width:100%;padding:5px 4px;border-radius:6px;cursor:pointer;font-size:14px}
-.rows button:hover,.rows button.on{background:var(--panel)}
-.rows button:focus-visible{outline:3px solid var(--hot)}
-.rows span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar{height:16px;border-radius:3px}
-.rows em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.card{background:var(--panel);border-radius:10px;padding:14px;margin-top:14px;font-size:15px}
-.card h4{margin:0 0 4px;font-size:16px}
-.card p{margin:4px 0;color:var(--mut)}
-.week .fig{height:180px;cursor:default}
-.tablewrap{overflow-x:auto;margin-top:6px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;border-bottom:1px solid var(--ink);padding:8px 6px}
-td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:top}
-td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-td .d{display:block;color:var(--mut);font-size:13px;max-width:46ch}
-.pill{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;white-space:nowrap}
-.new{color:var(--hot);font-weight:600;font-size:13px;white-space:nowrap}
-.star{all:unset;cursor:pointer;font-size:20px;line-height:1;padding:4px;color:var(--mut)}
-.star[aria-pressed=true]{color:var(--hot)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.btn{font:600 15px Archivo,sans-serif;min-height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
-.btn.ghost{background:transparent;color:var(--ink)}
-.alerts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;border-top:1px solid var(--line)}
-.mail{border:1px solid var(--line);border-radius:10px;padding:16px;font-size:15px}
-.mail .h{font-weight:600}
-.mail li{margin:4px 0}
-.note{font-size:13px;color:var(--mut)}
-.cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px;margin-top:10px}
-.cov div{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px}
-.cov b{display:block}
-.cov .ok{color:var(--s6)}.cov .wait{color:var(--hot)}
-footer{font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
-@media(max-width:900px){.main,.alerts{grid-template-columns:minmax(0,1fr)}}
-@media(min-width:601px){.maps.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:601px) and (max-width:1100px){.maps.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.maps.three .map:last-child{grid-column:1/-1}}
-@media(max-width:600px){.fig{height:300px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.stack td:empty{display:none}td .d{max-width:none;text-align:right}}
-@media(prefers-reduced-motion:no-preference){.bar{transition:width .35s ease}}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header class="band top">
-<div class="toprow"><div><span class="by">A <a href="/">Siverity Software</a> product</span><h1>BIDB4<span class="tag">Permit leads for local trades. Bid before the job is gone.</span></h1>
-<p id="sub">Public building permits, sorted into leads for local trades.</p></div>
-<span class="proto" id="asof">Prototype · loading data…</span></div>
-<div class="tabs" role="tablist"><button class="tab" role="tab" id="tab-swfl" data-r="swfl">Southwest Florida</button><button class="tab" role="tab" id="tab-slc" data-r="slc">Salt Lake City</button><button class="tab" role="tab" id="tab-socal" data-r="socal">Southern California rebuilds</button></div>
+<header>
+  <nav class="wrap nav" aria-label="Main">
+    <a href="/" class="brand"><img class="logo" src="/img/logo-mark.png" alt=""><span class="wordmark"><b>SIVERITY</b><small>SOFTWARE</small></span></a>
+    <ul>
+      <li><a href="/#what-we-build">What we build</a></li>
+      <li><a href="/bidb4/" class="active">BIDB4</a></li>
+      <li><a href="/games/">Games</a></li>
+      <li><a href="/#approach">Approach</a></li>
+      <li><a href="mailto:info@siverity.com" class="btn btn-primary">Contact us</a></li>
+    </ul>
+  </nav>
 </header>
 
-<section class="band filters" aria-label="Filters">
-<div class="grp"><span>Your trade</span><div class="chips" id="trades"></div></div>
-<div class="grp" id="areaGrp"><span>Area</span><div class="chips" id="areas"></div></div>
-<label class="grp" id="minGrp"><span>Minimum project value</span><select id="minv"><option value="0">Any value</option><option value="10000">$10k+</option><option value="50000">$50k+</option><option value="250000">$250k+</option><option value="1000000">$1M+</option></select></label>
-<label class="grp"><span id="qLabel">Search</span><input id="q" type="search" placeholder="Street or company"></label>
-</section>
-
-<section class="band main" style="padding-top:20px">
-<div>
-<div class="maps" id="maps"></div>
-<div class="legend" id="legend"></div>
-<div class="card" id="pick"><h4>Tap a dot to see the project</h4><p>Dots are colored by permit stage. Grey dots don't match your filters.</p></div>
+<div class="page-hero">
+  <div class="wrap b4-hero">
+    <div>
+      <div class="crumbs"><a href="/">Home</a> / BIDB4</div>
+      <div class="eyebrow">Data product · Live prototype</div>
+      <h1>BIDB4: bid before the job is gone.</h1>
+      <p>Every building permit is a public record of a job that's about to need a pool builder, a roofer, an HVAC crew or a supplier. BIDB4 turns those records into a weekly, trade-specific lead list for small contractors, so they hear about the work while there's still time to bid on it.</p>
+      <div class="b4-ctas">
+        <a href="/bidb4/demo/" class="btn btn-primary">Open the live demo →</a>
+        <a href="mailto:info@siverity.com?subject=BIDB4%20early%20access" class="btn btn-ghost">Ask about early access</a>
+      </div>
+    </div>
+    <a class="b4-frame b4-hero-shot" href="/bidb4/demo/"><span class="b4-bar"><i></i><i></i><i></i><em>siverity.com/bidb4/demo</em></span><img src="/img/bidb4/overview.jpg" alt="BIDB4 demo: a map of 6,780 Cape Coral permits colored by stage, with trade filters and lead counts" width="1920" height="1230"></a>
+  </div>
 </div>
-<div>
-<div class="kpis">
-<div class="k"><b id="kN">–</b><span>matching permits</span></div>
-<div class="k hot"><b id="kNew">–</b><span>new in the last 7 days</span></div>
-<div class="k"><b id="kCon">–</b><span id="kConL">active now</span></div>
-<div class="k"><b id="kVal">–</b><span>declared project value</span></div>
+
+<div class="wrap">
+  <div class="b4-stats">
+    <div><b>1.43M</b><span>new homes and apartments authorized by US building permits in 2025, worth $379 billion</span></div>
+    <div><b>$905B</b><span>spent on private residential construction in the US in 2025</span></div>
+    <div><b>~500,000</b><span>specialty trade contractor businesses: the plumbers, roofers, electricians and pool builders BIDB4 serves</span></div>
+    <div><b>19,671</b><span>real permits already mapped and sorted in the BIDB4 prototype</span></div>
+  </div>
 </div>
-<h2>Where the work stands</h2>
-<div class="rows" id="pipe"></div>
-<p class="note" id="pipeNote"></p>
-<div id="topWrap"><h2>Contractors winning this work</h2><div class="rows" id="top"></div><p class="note">From the contractor named on each matching permit. Tap one to see its jobs.</p></div>
-<div class="week"><h2 id="wkT">Permits issued per week</h2><div class="fig" id="wk"><canvas></canvas></div><div class="legend" id="wkLeg"></div></div>
+
+<section class="b4-section">
+  <div class="wrap b4-split">
+    <div class="head">
+      <div class="eyebrow">The opportunity</div>
+      <h2>The earliest signal of new work is public. Almost nobody small is using it.</h2>
+    </div>
+    <div class="b4-prose">
+      <p>Before a pool is dug, a roof is replaced or an A/C unit is swapped, someone files a building permit. Cities publish those permits, but in hundreds of different portals, spreadsheets and weekly PDFs. Reading them takes time a three-person crew doesn't have.</p>
+      <p>The companies that package permit data today are built for large commercial bidders and national suppliers, and priced that way: ConstructConnect's Professional plan, for example, starts at $199 a month for each market. A family-run HVAC shop or a local pool builder still finds most of its work by word of mouth, often after a bigger competitor has already bid.</p>
+      <p>The market behind those permits is enormous and steady. In 2025, local permit offices authorized more than 1.4 million new housing units, and private residential construction spending reached $905 billion. Every one of those projects, plus the remodels, re-roofs, pools, solar systems and equipment swaps that need their own permits, is a job some local trade will be hired for.</p>
+      <p>Disasters make the need sharper. The January 2025 Eaton and Palisades fires in Los Angeles destroyed more than 16,000 structures, and thousands of rebuild permits are now moving through review. Each rebuilt home needs dozens of trades over the next several years, and the permit record shows exactly where and when.</p>
+    </div>
+  </div>
+</section>
+
+<section class="b4-section b4-how">
+  <div class="wrap">
+    <div class="head" style="max-width:720px">
+      <div class="eyebrow">How it works</div>
+      <h2>From public records to a lead list in one screen.</h2>
+      <p>BIDB4 pulls permits from city and county sources, sorts each one by trade and project stage, and puts them on a map and in a list a contractor can act on. These screenshots are from the working prototype, using real public data.</p>
+    </div>
+
+    <div class="b4-feature">
+      <div class="b4-text">
+        <span class="b4-step">01</span>
+        <h3>See every job in the area on one map</h3>
+        <p>Each dot is a permit, colored by how far the job has gotten: application in, plans approved, permit issued, completed. Orange rings mark permits that are new this week. In Cape Coral, Florida alone, the prototype tracks 6,780 permits worth more than $500 million in declared project value.</p>
+      </div>
+      <div class="b4-frame"><img src="/img/bidb4/overview.jpg" alt="BIDB4 map view of Cape Coral permits with stage legend and key figures" loading="lazy"></div>
+    </div>
+
+    <div class="b4-feature alt">
+      <div class="b4-text">
+        <span class="b4-step">02</span>
+        <h3>Filter to your trade and your stage</h3>
+        <p>Pick a trade such as pools and spas, roofing, A/C, solar, windows or docks and seawalls, and BIDB4 shows only the permits that matter to you. The pipeline shows where the work stands, and where cities publish it, BIDB4 ranks the contractors winning that work, which is useful for suppliers and for anyone sizing up the competition.</p>
+      </div>
+      <div class="b4-frame"><img src="/img/bidb4/pools.jpg" alt="BIDB4 filtered to pools and spas: map, pipeline by stage and top contractors" loading="lazy"></div>
+    </div>
+
+    <div class="b4-feature">
+      <div class="b4-text">
+        <span class="b4-step">03</span>
+        <h3>A lead list, newest first</h3>
+        <p>Every matching permit comes with its address, project type, stage, value and date. Business owners are shown; private homeowners are never named. Contractors can star the leads they want to follow and copy the list straight into a spreadsheet or CRM.</p>
+      </div>
+      <div class="b4-frame"><img src="/img/bidb4/leads.jpg" alt="BIDB4 lead table of new pool permits with contractor, stage and value" loading="lazy"></div>
+    </div>
+
+    <div class="b4-feature alt">
+      <div class="b4-text">
+        <span class="b4-step">04</span>
+        <h3>The Monday email</h3>
+        <p>The product a subscriber pays for is simple: every Monday, the week's new permits for their trade in their area, in their inbox. No logins to remember, no portals to check. The prototype already builds this email from any combination of filters.</p>
+      </div>
+      <div class="b4-frame"><img src="/img/bidb4/alert.jpg" alt="Example BIDB4 Monday email listing 20 new pool and spa leads in Cape Coral" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="b4-section">
+  <div class="wrap">
+    <div class="head" style="max-width:720px">
+      <div class="eyebrow">Markets in the prototype</div>
+      <h2>Three very different markets, one engine.</h2>
+      <p>BIDB4 grows city by city, starting where permit data is public and reliable. That keeps data costs low, which keeps the price within reach of small companies.</p>
+    </div>
+    <div class="b4-markets">
+      <article>
+        <div class="b4-frame"><img src="/img/bidb4/pools.jpg" alt="" loading="lazy"></div>
+        <span class="b4-tag">Live city feed</span>
+        <h3>Southwest Florida</h3>
+        <b class="b4-num">6,780 permits</b>
+        <p>Cape Coral publishes permits with the contractor and project value on every job. Pools, docks and seawalls, A/C and hurricane windows keep local trades busy year-round. Collier and Lee counties are next.</p>
+      </article>
+      <article>
+        <div class="b4-frame"><img src="/img/bidb4/socal.jpg" alt="" loading="lazy"></div>
+        <span class="b4-tag">Disaster rebuild</span>
+        <h3>Southern California fire rebuilds</h3>
+        <b class="b4-num">12,533 permits</b>
+        <p>Every permit in the Eaton, Palisades and Mountain fire areas, from Los Angeles County, the City of Los Angeles, Pasadena and Ventura County records. Builders bid early; pools, walls, solar and finishes follow once construction starts.</p>
+      </article>
+      <article>
+        <div class="b4-frame"><img src="/img/bidb4/slc.jpg" alt="" loading="lazy"></div>
+        <span class="b4-tag">Home market</span>
+        <h3>Salt Lake City</h3>
+        <b class="b4-num">358 permits in two weeks</b>
+        <p>Siverity's home market. Early-stage permits for new homes, ADUs, HVAC, plumbing and roofing show up while the job is still being planned, the best time to bid. More Utah cities, including St. George, are planned.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="b4-section">
+  <div class="wrap b4-split">
+    <div class="head">
+      <div class="eyebrow">Who it's for</div>
+      <h2>Built for the small company, not the enterprise.</h2>
+    </div>
+    <div class="b4-prose">
+      <ul class="b4-list">
+        <li><b>Trade contractors</b> such as pool builders, roofers, HVAC, plumbing, electrical, solar, fencing, windows and docks, who want a steady list of nearby jobs at the right stage.</li>
+        <li><b>Suppliers and sales reps</b> who want to know which builders are winning work in their territory this month.</li>
+        <li><b>Follow-on services</b> such as landscaping, security, furniture and insurance, who sell best right after a job passes final inspection.</li>
+      </ul>
+      <h3 class="b4-sub">What comes next</h3>
+      <ul class="b4-list">
+        <li><b>Automated daily updates</b> for every covered city, replacing today's manual pulls.</li>
+        <li><b>Paid subscriptions</b> for the Monday email, priced per trade and area for small businesses.</li>
+        <li><b>New markets</b> added city by city: Collier and Lee counties in Florida, then more of Utah.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="wrap" style="padding-top:96px">
+  <div class="cta">
+    <img class="cta-badge" src="/img/logo-badge.webp" alt="Siverity Software logo">
+    <div class="eyebrow" style="color:var(--accent-2);position:relative">See it for yourself</div>
+    <blockquote>Real permits, real contractors, real leads. Try the BIDB4 prototype.</blockquote>
+    <p>Pick a market, choose a trade and see this week's leads. Interested in early access or a market we don't cover yet? We'd love to hear from you.</p>
+    <div class="ctas">
+      <a href="/bidb4/demo/" class="btn btn-primary">Open the live demo →</a>
+      <a href="mailto:info@siverity.com?subject=BIDB4" class="btn btn-ghost">Email info@siverity.com</a>
+    </div>
+  </div>
+  <p class="b4-sources">Sources: US Census Bureau, <a href="https://www.census.gov/construction/bps/pdf/annual_highlights.pdf">2025 Annual Building Permits</a> and <a href="https://www.census.gov/construction/c30/current/index.html">Construction Spending, December 2025</a>; Census Bureau County Business Patterns and Statistics of US Businesses (NAICS 238, specialty trade contractors); <a href="https://www.constructconnect.com/pricing">ConstructConnect pricing</a>; Los Angeles County and City of Los Angeles fire recovery reporting. Prototype figures are counts of public permit records in BIDB4 as of Dec 1, 2026.</p>
 </div>
-</section>
 
-<section class="band" style="padding-top:8px">
-<div class="row"><h2 style="margin:0">Leads, newest first</h2>
-<div class="row"><button class="btn ghost" id="savedOnly" aria-pressed="false">Saved only (0)</button><button class="btn" id="copy">Copy as CSV</button></div></div>
-<p class="note" id="copyMsg" aria-live="polite"></p>
-<div class="tablewrap"><table class="stack"><thead id="thead"></thead><tbody id="rows"></tbody></table></div>
-<div class="row" style="margin-top:12px"><span class="note" id="shown"></span><button class="btn ghost" id="more">Show 25 more</button></div>
-</section>
-
-<section class="band alerts">
-<div><h2>Monday alert, as a subscriber would get it</h2>
-<p>The product is this email: the week's new permits for one trade in one area. Built from the filters above.</p>
-<p class="note">Prototype: alerts and saved leads stay in this browser and nothing is sent.</p>
-<div id="covWrap"><h2>Coverage</h2><div class="cov" id="cov"></div></div></div>
-<div class="mail" id="mail"></div>
-</section>
-
-<footer class="band"><p id="foot" style="margin:0 0 10px"></p><p style="margin:0">BIDB4 is a working prototype by <a href="/" style="color:inherit;text-decoration:underline">Siverity Software LLC</a>, Utah. Questions or early access: <a href="mailto:info@siverity.com" style="color:inherit;text-decoration:underline">info@siverity.com</a></p></footer>
-
-<script>
-{
-const STAGES=["","Application in","Zoning cleared","Plans in review","Plans approved","Permit issued","In construction","Completed"];
-const R={
- swfl:{file:"swfl.json",sub:"Live public permits from Cape Coral, Florida, with the contractor named on each job.",
-  areas:[["C","Cape Coral"]],contractors:true,activeStage:5,activeLabel:"issued, work under way",
-  trades:[["all","All trades"],["pool","Pools & spas"],["ac","A/C & HVAC"],["windows","Windows, doors & shutters"],["marine","Docks & seawalls"],["screen","Screen enclosures & patios"],["fence","Fences"],["roof","Roofing"],["build","New homes"],["remodel","Remodels"],["site","Driveways, concrete & irrigation"],["elec","Electrical & generators"],["plumb","Plumbing"],["solar","Solar"]],
-  pipeNote:"Application in: the job is still being bid. Permit issued: work is starting or under way. Completed: the job passed final inspection, a good moment to sell what comes next.",
-  cov:[["ok","Cape Coral","Live city feed: 6,780 permits applied for or issued since Sept 2026, with contractor and value."],["wait","Collier County (Naples)","Free monthly spreadsheets through Oct 2026. To add next."],["wait","Unincorporated Lee County","Free weekly PDF lists with owner and contractor. To add next."]],
-  foot:"Source: City of Cape Coral open data, building permits layer (capeims.capecoral.gov), downloaded Nov 30, 2026: permits issued since Sept 1, 2026 and applications since Oct 1, 2026. RV, sign, fire-alarm and utility-only permits left out. Owner names shown only for companies; individual homeowners are not named. Values as declared on the permit."},
- slc:{file:"slc.json",sub:"Salt Lake City permits applied for Nov 15 – Dec 1, 2026, pulled from the city's permit search. Early-stage permits are leads before work starts.",
-  areas:[["S","Salt Lake City"]],contractors:false,activeStage:6,activeLabel:"in inspections, work under way",
-  trades:[["all","All trades"],["build","New homes, ADUs & garages"],["ac","HVAC & mechanical"],["plumb","Plumbing"],["elec","Electrical"],["roof","Roofing"],["solar","Solar"],["fence","Fences"],["pool","Pools"],["comm","Commercial projects"]],
-  pipeNote:"Application in and plans in review: the job is still being planned, the best time to bid. In construction: the permit is issued and inspections have started.",
-  cov:[["ok","Salt Lake City","358 permits from a manual pull of the city's permit search (two weeks). No dollar values or contractor names in the search results."],["wait","Daily updates","The city's open data feed went offline with the state portal. Until it returns, new permits need a daily pull or a records request."]],
-  foot:"Source: Salt Lake City Citizen Access Portal (aca-prod.accela.com/SLCREF), General Search for permits dated Nov 15 – Dec 1, 2026, pulled Dec 1, 2026. Voided permits left out. Addresses mapped with the US Census geocoder (11 could not be placed). Project names are left out because some are individuals' names."},
- socal:{file:"socal.json",sub:"Every permit in the Eaton, Palisades and Mountain fire rebuilds, sorted into leads for local trades.",
-  areas:[["E","Altadena & Pasadena · Eaton Fire"],["P","Pacific Palisades · Palisades Fire"],["V","Camarillo & Somis · Mountain Fire"]],contractors:false,activeStage:6,activeLabel:"in construction now",
-  trades:[["all","All projects"],["build","New homes & ADUs"],["pool","Pools & spas"],["site","Walls, grading & hardscape"],["solar","Solar & batteries"],["factory","Factory-built homes"]],
-  pipeNote:"Early stages are the bid window for builders and designers; permit issued and in construction are when pools, walls, solar and finishes get bought.",
-  cov:[],
-  foot:"Sources: LA County Public Works EPIC-LA fire recovery cases; City of Los Angeles Building and Safety permits, ZIP 90272; City of Pasadena Eaton Fire rebuild permits (no dates or values published); County of Ventura weekly permits-issued reports, Mountain Fire permits only, from the 56 weekly reports online. Public records, downloaded Nov 30, 2026."}};
-const AC=["var(--s6)","var(--s3)","var(--hot)"];
-const st={r:"swfl",trade:"all",area:"all",stage:0,minv:0,q:"",co:"",saved:false,page:25};
-const cache={};let D=[],cfg=R.swfl,maxDate="",saved=new Set(),colors=[],off="",hotC="",ink="",sel=null;const proj={};
-try{saved=new Set(JSON.parse(localStorage.getItem("rr-saved2")||"[]"))}catch(e){}
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=v=>v>=1e9?"$"+(v/1e9).toFixed(2)+"B":v>=1e6?"$"+(v/1e6).toFixed(1)+"M":v>=1e3?"$"+Math.round(v/1e3)+"k":v?"$"+v:"–";
-const fmtD=s=>s?new Date(s+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"–";
-const latest=r=>[r.is,r.ap].sort().pop()||"";
-const resolve=v=>{const t=document.createElement("i");$("pick").appendChild(t);t.style.color=v;const c=getComputedStyle(t).color;t.remove();return c};
-function readColors(){colors=[0,1,2,3,4,5,6,7].map(n=>n?resolve(`var(--s${n})`):"");off=resolve("var(--off)");hotC=resolve("var(--hot)");ink=getComputedStyle(document.body).color}
-function match(r,ign){
- if(st.trade!=="all"&&!r.tr.includes(st.trade))return false;
- if(st.area!=="all"&&r.a!==st.area)return false;
- if(ign!=="stage"&&st.stage&&r.st!==st.stage)return false;
- if(ign!=="co"&&st.co&&r.co!==st.co)return false;
- if(r.v<st.minv)return false;
- if(st.q&&!(r.ad.toLowerCase().includes(st.q)||r.co.toLowerCase().includes(st.q)))return false;
- if(st.saved&&!saved.has(st.r+r.id))return false;
- return true}
-function chips(el,list,key){$(el).innerHTML=list.map(([k,l])=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${st[key]===k}">${esc(l)}</button>`).join("")}
-function drawMap(area){
- const box=$("map"+area);if(!box)return;const cv=box.querySelector("canvas"),W=box.clientWidth,H=box.clientHeight,dpr=devicePixelRatio||1;
- cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,W,H);
- const pts=D.filter(r=>r.a===area&&r.y!=null&&r.x!=null);if(!pts.length)return;
- const ys=pts.map(r=>r.y).sort((a,b)=>a-b),xs=pts.map(r=>r.x).sort((a,b)=>a-b),q=(a,p)=>a[Math.floor(p*(a.length-1))];
- const lo=area==="P"?.06:area==="V"?.03:.005,y0=q(ys,lo),y1=q(ys,1-lo),x0=q(xs,lo),x1=q(xs,1-lo),k=Math.cos(((y0+y1)/2)*Math.PI/180);
- const pad=10,sc=Math.min((W-2*pad)/((x1-x0)*k||1),(H-2*pad)/((y1-y0)||1)),ox=(W-(x1-x0)*k*sc)/2,oy=(H-(y1-y0)*sc)/2;
- const P=r=>[ox+(r.x-x0)*k*sc,H-oy-(r.y-y0)*sc];proj[area]={P,pts};
- const R0=area==="V"?(W<420?3.5:4.5):(W<420?1.8:2.4);
- c.fillStyle=off;for(const r of pts)if(!r.m){const[x,y]=P(r);c.fillRect(x-1,y-1,2,2)}
- for(const r of pts)if(r.m){const[x,y]=P(r);c.beginPath();c.arc(x,y,R0,0,7);c.fillStyle=colors[r.st];c.fill()}
- for(const r of pts)if(r.m&&r.hot){const[x,y]=P(r);c.beginPath();c.arc(x,y,R0+2.2,0,7);c.strokeStyle=hotC;c.lineWidth=1.6;c.stroke()}
- if(sel&&sel.a===area){const[x,y]=P(sel);c.beginPath();c.arc(x,y,8,0,7);c.strokeStyle=ink;c.lineWidth=2.5;c.stroke()}}
-function drawWeek(){
- const box=$("wk"),cv=box.querySelector("canvas"),W=box.clientWidth,H=box.clientHeight,dpr=devicePixelRatio||1;
- cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,W,H);
- const F=D.some(r=>r.is)?"is":"ap";$("wkT").textContent=F==="is"?"Permits issued per week":"Permits applied for per week";const iss=D.filter(r=>r[F]).map(r=>r[F]).sort();if(!iss.length)return;
- const start=new Date(st.r==="socal"?"2025-01-06":iss[Math.floor(iss.length*.01)]),end=new Date(maxDate),nW=Math.max(1,Math.ceil((end-start)/6048e5));
- const S=cfg.areas.map(()=>new Array(nW).fill(0));
- for(const r of D){if(!r.m||!r[F])continue;const w=Math.floor((new Date(r[F])-start)/6048e5),ai=cfg.areas.findIndex(a=>a[0]===r.a);if(w<0||w>=nW||ai<0)continue;S[ai][w]++}
- const tot=i=>S.reduce((s,a)=>s+a[i],0),mx=Math.max(5,...S[0].map((_,i)=>tot(i))),L=34,B=22,T=8,bw=(W-L-4)/nW;
- c.font="13px Archivo,sans-serif";c.strokeStyle=off;c.lineWidth=1;c.fillStyle=ink;
- const step=Math.pow(10,Math.floor(Math.log10(mx))),tick=mx/step>5?step*2:step;
- for(let v=0;v<=mx;v+=tick){const y=H-B-(v/mx)*(H-B-T);c.beginPath();c.moveTo(L,y);c.lineTo(W,y);c.stroke();c.fillText(v,2,y+4)}
- for(let i=0;i<nW;i++){let base=H-B;S.forEach((a,j)=>{const h=a[i]/mx*(H-B-T);c.fillStyle=resolve(AC[j]);c.fillRect(L+i*bw,base-h,Math.max(1,bw-1),h);base-=h})}
- c.fillStyle=ink;const fmt=d=>d.toLocaleDateString("en-US",{month:"short",year:W<520?undefined:"numeric"});
- c.fillText(fmt(start),L,H-5);const e=fmt(end),ew=c.measureText(e).width;c.fillText(e,W-ew-2,H-5)}
-function render(){
- let n=0,nNew=0,nCon=0,val=0;const ac={},cnt=[0,0,0,0,0,0,0,0],coC={};
- for(const r of D){r.m=match(r);if(match(r,"stage"))cnt[r.st]++;if(cfg.contractors&&r.co&&match(r,"co"))coC[r.co]=(coC[r.co]||0)+1;if(!r.m)continue;n++;if(r.hot)nNew++;if(r.st===cfg.activeStage)nCon++;val+=r.v;ac[r.a]=(ac[r.a]||0)+1}
- $("kN").textContent=n.toLocaleString();$("kNew").textContent=nNew.toLocaleString();$("kCon").textContent=nCon.toLocaleString();$("kVal").textContent=money(val);$("kConL").textContent=cfg.activeLabel;
- cfg.areas.forEach(([k])=>{const e=$("cnt"+k);if(e)e.textContent=(ac[k]||0).toLocaleString()+" matching"});
- const used=[1,2,3,4,5,6,7].filter(s=>D.some(r=>r.st===s)),mx=Math.max(1,...used.map(s=>cnt[s]));
- $("pipe").innerHTML=used.map(s=>`<button data-s="${s}" class="${st.stage===s?"on":""}" aria-pressed="${st.stage===s}"><span>${STAGES[s]}</span><span class="bar" style="width:${cnt[s]/mx*100}%;background:var(--s${s})"></span><em>${cnt[s].toLocaleString()}</em></button>`).join("");
- $("topWrap").hidden=!cfg.contractors;
- if(cfg.contractors){const top=Object.entries(coC).sort((a,b)=>b[1]-a[1]).slice(0,8),tm=top.length?top[0][1]:1;
-  $("top").innerHTML=top.map(([c,v])=>`<button data-co="${esc(c)}" class="${st.co===c?"on":""}" aria-pressed="${st.co===c}"><span title="${esc(c)}">${esc(c)}</span><span class="bar" style="width:${v/tm*100}%;background:var(--s5)"></span><em>${v.toLocaleString()}</em></button>`).join("")||'<p class="note">No contractors named on these permits.</p>'}
- cfg.areas.forEach(([k])=>drawMap(k));drawWeek();
- const rows=D.filter(r=>r.m).sort((a,b)=>latest(b).localeCompare(latest(a)));
- $("rows").innerHTML=rows.slice(0,st.page).map(r=>{const id=st.r+r.id,sv=saved.has(id);return `<tr><td><button class="star" data-id="${id}" aria-pressed="${sv}" aria-label="Save lead">${sv?"★":"☆"}</button></td><td data-l="Address"><b>${esc(r.ad)}</b>${r.hot?' <span class="new">New this week</span>':""}${r.ow?`<span class="d">Owner: ${esc(r.ow)}</span>`:""}</td><td data-l="Project">${esc(r.ty)}<span class="d">${esc(r.de.toLowerCase().replace(/^./,c=>c.toUpperCase()))}</span></td>${cfg.contractors?`<td data-l="Contractor">${esc(r.co)||'<span class="note">None named</span>'}</td>`:""}<td data-l="Stage"><span class="pill" style="background:${colors[r.st]};color:${r.st<4?"#17301a":"#fff"}">${STAGES[r.st]}</span></td><td data-l="Value" class="n">${money(r.v)}</td><td data-l="Latest date" class="n">${fmtD(latest(r))}</td></tr>`}).join("")||`<tr><td colspan="7">No permits match. Try another trade or a lower value.</td></tr>`;
- $("shown").textContent=`Showing ${Math.min(st.page,rows.length).toLocaleString()} of ${rows.length.toLocaleString()}`;
- $("more").hidden=st.page>=rows.length;
- $("savedOnly").textContent=`Saved only (${[...saved].filter(s=>s.startsWith(st.r)).length})`;$("savedOnly").setAttribute("aria-pressed",st.saved);
- const tl=cfg.trades.find(t=>t[0]===st.trade)[1],al=st.area==="all"?(cfg.areas.length>1?"all areas":cfg.areas[0][1]):cfg.areas.find(a=>a[0]===st.area)[1].split(" · ")[0];
- const seen=new Set(),wk=rows.filter(r=>r.hot&&!seen.has(r.ad)&&seen.add(r.ad));
- $("mail").innerHTML=`<div class="note">To: you@yourcompany.com</div><div class="h">${wk.length} new ${st.trade==="all"?"":esc(tl.toLowerCase())+" "}leads in ${esc(al)} this week${st.co?" from "+esc(st.co):""}</div><ul>${wk.slice(0,6).map(r=>`<li><b>${esc(r.ad)}</b> · ${esc(r.ty.toLowerCase())} · ${STAGES[r.st].toLowerCase()} · ${money(r.v)}${cfg.contractors&&r.co?" · "+esc(r.co):""}</li>`).join("")||"<li>No new permits for this filter this week.</li>"}</ul>${wk.length>6?`<div class="note">+ ${wk.length-6} more in the app</div>`:""}`;
- window.__rows=rows}
-function pick(area,ev){
- const pr=proj[area];if(!pr)return;const b=$("map"+area).getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;
- let best=null,bd=144;for(const r of pr.pts){if(!r.m)continue;const[x,y]=pr.P(r),d=(x-mx)**2+(y-my)**2;if(d<bd){bd=d;best=r}}
- if(!best)return;sel=best;cfg.areas.forEach(([k])=>drawMap(k));
- $("pick").innerHTML=`<h4>${esc(best.ad)}</h4><p>${esc(best.ty)} · <b style="color:${colors[best.st]}">${STAGES[best.st]}</b> · ${money(best.v)}${best.co?" · "+esc(best.co):""}</p><p>${esc(best.de)}</p><p>Applied ${fmtD(best.ap)} · issued ${fmtD(best.is)}${best.li?" · last inspection "+fmtD(best.li):""}</p>`}
-function layout(){
- cfg=R[st.r];document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.r===st.r));
- $("sub").textContent=cfg.sub;chips("trades",cfg.trades,"trade");
- $("areaGrp").hidden=cfg.areas.length<2;chips("areas",[["all","All areas"],...cfg.areas.map(([k,n])=>[k,n.split(" · ")[0]])],"area");
- $("maps").className="maps "+(cfg.areas.length===1?"one":"three");
- $("maps").innerHTML=cfg.areas.map(([k,n])=>`<div class="map"><h3>${esc(n)}</h3><small id="cnt${k}"></small><div class="fig" id="map${k}"><canvas></canvas></div></div>`).join("");
- cfg.areas.forEach(([k])=>{$("map"+k).addEventListener("click",e=>pick(k,e));ro.observe($("map"+k))});
- $("legend").innerHTML=[1,2,3,4,5,6,7].map(s=>`<span><i style="background:var(--s${s})"></i>${STAGES[s]}</span>`).join("")+`<span><i style="background:transparent;border:1.6px solid var(--hot)"></i>New this week</span>`;
- $("wkLeg").innerHTML=cfg.areas.length>1?cfg.areas.map(([k,n],j)=>`<span><i style="background:${AC[j]}"></i>${esc(n.split(" · ")[0])}</span>`).join(""):"";
- $("thead").innerHTML=`<tr><th></th><th>Address</th><th>Project</th>${cfg.contractors?"<th>Contractor</th>":""}<th>Stage</th><th class="n">Value</th><th class="n">Latest date</th></tr>`;
- $("pipeNote").textContent=cfg.pipeNote;$("qLabel").textContent=cfg.contractors?"Search street or contractor":"Search street";
- $("covWrap").hidden=!cfg.cov.length;$("cov").innerHTML=cfg.cov.map(([c,t,d])=>`<div><b class="${c}">${c==="ok"?"Live":"Next"} · ${esc(t)}</b>${esc(d)}</div>`).join("");
- $("foot").textContent=cfg.foot}
-function boot(raw){
- D=raw.map((a,i)=>({id:i,a:a[0],ad:a[1],y:a[2],x:a[3],st:a[4],ty:a[5]||"",tr:a[6]?a[6].split("|"):[],v:a[7]||0,sf:a[8],ap:a[9]||"",is:a[10]||"",li:a[11]||"",de:a[12]||"",co:a[13]||"",ow:a[14]||""}));
- maxDate=D.reduce((m,r)=>latest(r)>m?latest(r):m,"");
- D.forEach(r=>r.hot=latest(r)&&(new Date(maxDate)-new Date(latest(r)))/864e5<7);
- $("asof").textContent="Prototype · public permit data through "+fmtD(maxDate);
- $("minGrp").hidden=!D.some(r=>r.v>0);$("q").placeholder=cfg.contractors?"Street or company":"Street";
- readColors();render()}
-const ro=new ResizeObserver(()=>{if(D.length){cfg.areas.forEach(([k])=>drawMap(k));drawWeek()}});ro.observe($("wk"));
-function go(r){st.r=R[r]?r:"swfl";D=[];Object.assign(st,{trade:"all",area:"all",stage:0,co:"",page:25,saved:false});sel=null;layout();
- $("asof").textContent="Prototype · loading data…";
- if(cache[st.r]){boot(cache[st.r]);return}
- fetch(cfg.file).then(x=>x.json()).then(j=>{cache[st.r]=j;if(R[st.r].file===cfg.file)boot(j)}).catch(()=>{$("asof").textContent="Could not load permit data"})}
-document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;try{history.replaceState(null,"","#"+b.dataset.r)}catch(x){location.hash=b.dataset.r}go(b.dataset.r)});
-addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==st.r)go(h)});
-$("trades").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.trade=b.dataset.k;st.page=25;st.co="";$("trades").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
-$("areas").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.area=b.dataset.k;st.page=25;$("areas").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
-$("minv").addEventListener("change",e=>{st.minv=+e.target.value;st.page=25;render()});
-let qt;$("q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase();st.page=25;render()},200)});
-$("pipe").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const s=+b.dataset.s;st.stage=st.stage===s?0:s;st.page=25;render()});
-$("top").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.co=st.co===b.dataset.co?"":b.dataset.co;st.page=25;render()});
-$("more").addEventListener("click",()=>{st.page+=25;render()});
-$("savedOnly").addEventListener("click",()=>{st.saved=!st.saved;st.page=25;render()});
-$("rows").addEventListener("click",e=>{const b=e.target.closest(".star");if(!b)return;const id=b.dataset.id;saved.has(id)?saved.delete(id):saved.add(id);try{localStorage.setItem("rr-saved2",JSON.stringify([...saved]))}catch(x){}render()});
-$("copy").addEventListener("click",async()=>{const rows=(window.__rows||[]).slice(0,st.page),q=s=>'"'+String(s??"").replace(/"/g,'""')+'"';
- const csv=["Address,Project,Contractor,Stage,Value,Applied,Issued,Description",...rows.map(r=>[r.ad,r.ty,r.co,STAGES[r.st],r.v,r.ap,r.is,r.de].map(q).join(","))].join("\n");
- try{await navigator.clipboard.writeText(csv);$("copyMsg").textContent=`Copied ${rows.length} leads. Paste into a spreadsheet or your CRM.`}catch(x){$("copyMsg").textContent="Copy was blocked by the browser here."}});
-const mo=new MutationObserver(()=>{readColors();if(D.length)render()});mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{readColors();if(D.length)render()});
-go(location.hash.slice(1)||"swfl");
-}
-</script>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a href="/" class="brand"><img class="logo" src="/img/logo-mark.png" alt=""><span class="wordmark"><b>SIVERITY</b><small>SOFTWARE</small></span></a>
+        <p>Predictive analytics, sports intelligence and mobile games, built in Utah.</p>
+      </div>
+      <div><h4>Company</h4><ul><li><a href="/#what-we-build">What we build</a></li><li><a href="/#approach">Approach</a></li><li><a href="/bidb4/">BIDB4 permit leads</a></li><li><a href="mailto:info@siverity.com">Contact</a></li></ul></div>
+      <div><h4>Games</h4><ul><li><a href="/mochi-lane/">Mochi Lane</a></li><li><a href="/mochidoku/">Mochidoku</a></li><li><a href="/mochi-lane-tiles/">Mochi Lane Tiles</a></li><li><a href="/puni-pals/">Puni Pals</a></li><li><a href="/cat-commute/">Cat Commute</a></li><li><a href="/mochi-ghost/">Mochi Ghost</a></li><li><a href="/logic-gear-sort/">Logic Gear Sort</a></li><li><a href="/cursed-shrine/">Cursed Shrine</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/terms.html">Terms of use</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Siverity Software LLC · Utah, USA</span><span><a href="mailto:info@siverity.com">info@siverity.com</a></span></div>
+  </div>
+</footer>
 </body>
 </html>
