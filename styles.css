@@ -294,3 +294,29 @@
   .shots img{width:230px;height:auto;flex:none;border-radius:26px;border:7px solid #1c1e28;box-shadow:0 24px 50px -24px rgba(0,0,0,.8);scroll-snap-align:start;background:#1c1e28}
   .shots.wide img{width:440px;border-radius:18px}
   @media (max-width:700px){.shots img{width:62vw}.shots.wide img{width:86vw}}
+
+/* BIDB4 feature */
+.bidb4{padding:96px 0;border-top:1px solid var(--line);background:radial-gradient(900px 400px at 85% 20%,rgba(30,155,255,.10),transparent 70%)}
+.bidb4-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+.bidb4 h2{font-size:clamp(28px,3.4vw,40px);margin:14px 0 14px}
+.bidb4 .head>p{color:var(--muted);font-size:17px;max-width:60ch}
+.bidb4-points{list-style:none;margin:22px 0 28px;display:grid;gap:10px}
+.bidb4-points li{position:relative;padding-left:22px;color:#c3cad8;font-size:15.5px}
+.bidb4-points li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 8px var(--accent)}
+.bidb4-points b{color:#fff;font-weight:600}
+.bidb4 .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.bidb4-panel{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--glow);transition:transform .2s}
+.bidb4-panel:hover{transform:translateY(-3px)}
+.bp-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bp-top b{font-family:Montserrat,sans-serif;font-weight:800;font-size:22px;letter-spacing:.04em}
+.bp-top span{font-size:12.5px;color:var(--muted)}
+.bp-stat{margin:20px 0 14px}
+.bp-stat strong{display:block;font-family:Montserrat,sans-serif;font-size:44px;line-height:1;color:#fff}
+.bp-stat span{font-size:14px;color:var(--muted)}
+.bp-markets{list-style:none;border-top:1px solid var(--line)}
+.bp-markets li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bp-markets em{font-style:normal;color:var(--accent-2);font-variant-numeric:tabular-nums;font-weight:600}
+.bp-stages{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:20px}
+.bp-stages i{width:var(--w);background:var(--c)}
+.bp-legend{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:900px){.bidb4{padding:72px 0}.bidb4-grid{grid-template-columns:1fr;gap:36px}}
