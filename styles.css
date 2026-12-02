@@ -330,7 +330,7 @@
 .b4-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#1d2421}
 .b4-bar i{width:9px;height:9px;border-radius:50%;background:#47504b}
 .b4-bar em{font-style:normal;font-size:12px;color:#a3aba6;margin-left:10px}
-.b4-hero-shot{transition:transform .2s}.b4-hero-shot:hover{transform:translateY(-3px)}
+
 .b4-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:-36px;position:relative;z-index:2}
 .b4-stats div{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px;box-shadow:0 18px 40px -26px rgba(30,155,255,.5)}
 .b4-stats b{display:block;font-family:Montserrat,sans-serif;font-size:30px;line-height:1.1;color:#fff;margin-bottom:6px}
