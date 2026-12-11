@@ -430,3 +430,21 @@
   html.menu-lock{overflow:hidden}
 }
 @media (max-width:960px){.menu-open{background:#03060c}}
+
+/* Custom builds */
+.custom{border-top:1px solid var(--line);background:radial-gradient(900px 420px at 10% 10%,rgba(30,155,255,.10),transparent 65%)}
+.custom-how{margin-top:28px;border:1px solid rgba(63,208,255,.25);border-radius:var(--radius);background:var(--card);padding:36px;box-shadow:0 20px 50px -30px rgba(30,155,255,.6)}
+.custom-how h3{font-size:22px;margin-bottom:24px}
+.custom-steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-bottom:30px}
+.custom-steps li{padding-top:16px;border-top:1px solid var(--line)}
+.custom-steps .n{display:block;font-family:Montserrat;font-weight:700;color:var(--accent-2);font-size:14px;margin-bottom:6px}
+.custom-steps b{display:block;color:#fff;font-size:16.5px;margin-bottom:6px}
+.custom-steps p{color:var(--muted);font-size:14.5px}
+.custom-how .ctas{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:900px){.custom-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.custom-steps{grid-template-columns:1fr}.custom-how{padding:26px}}
+.inline-link{color:var(--accent-2);font-weight:600}
+.inline-link:hover{color:#fff}
+.games-custom{margin-top:40px}
+.games-custom h3{margin-bottom:10px}
+.games-custom p{color:var(--muted);font-size:16px;max-width:64ch;margin-bottom:22px}
